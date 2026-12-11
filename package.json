@@ -49,7 +49,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "web:portfolio": "node tools/web/portfolio.mjs"
+    "web:portfolio": "node tools/web/portfolio.mjs",
+    "testflight": "npx testflight"
   },
   "private": true
 }

@@ -79,6 +79,10 @@ Open **You › Moderator**. These tools are for test sessions and demos:
 - **Add 500 gems:** test the streak freeze.
 - **Reset everything:** delete all data before the next participant.
 
+## Install it on an iPhone (TestFlight)
+
+Root is set up to build in the cloud and go to TestFlight, Apple's app for testing, with a public link that anyone can open. The steps are in [docs/testflight.md](docs/testflight.md). After the first setup, an update is one command: `npx testflight`.
+
 ## Run it on your computer
 
 You need Node.js 22 and npm.
@@ -127,3 +131,5 @@ We fixed all problems with severity 3 and 4, and the problems with severity 1 an
 
 - [How Root works](docs/how-it-works.md): the design rules, the learner model, the lesson, the games, hosting, and where each part is in the code.
 - [Heuristic evaluation](docs/heuristic-evaluation.md): each problem, its severity and its fix.
+- [TestFlight](docs/testflight.md): build the iPhone app and share it with a public link.
+- [Privacy policy](docs/privacy.md): what Root keeps on the phone and what leaves it.
