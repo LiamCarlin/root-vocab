@@ -9,7 +9,7 @@ import { SylWord } from '@/components/learn';
 import { Growth, Mascot } from '@/components/Mascot';
 import { Block, Btn, Chip, ChipRow, Field, Group, IconBtn, Rise, Row, Screen, Sheet, Tag, Tap, TopBar, Txt, useToast } from '@/components/ui';
 import { BANK_BY_ID } from '@/data/words';
-import { buzz, listenOnce, micAvailable, say, speakable, stopListening, stopSpeaking } from '@/lib/audio';
+import { buzz, finishListening, listenOnce, micAvailable, say, speakable, stopListening, stopSpeaking } from '@/lib/audio';
 import { findWord, type FindMode, type FindResult, type Found } from '@/lib/finder';
 import { lexemeFor, syllabify } from '@/lib/lexicon';
 import { noteUi } from '@/lib/signals';
@@ -128,7 +128,7 @@ export default function Finder() {
 
   const onMic = async () => {
     if (listening) {
-      stopListening();
+      finishListening();
       return;
     }
     Keyboard.dismiss();

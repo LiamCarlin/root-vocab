@@ -5,7 +5,7 @@ import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, wi
 
 import { SylWord } from '@/components/learn';
 import { Txt } from '@/components/ui';
-import { beatMs, buzz, hum, humWord, listenOnce, micAvailable, sayBeat, sayHum, stopListening, stopSpeaking } from '@/lib/audio';
+import { beatMs, buzz, finishListening, hum, humWord, listenOnce, micAvailable, sayBeat, sayHum, stopListening, stopSpeaking } from '@/lib/audio';
 import { judgeSpoken, slug } from '@/lib/lexicon';
 import { note } from '@/lib/signals';
 import { ON_BLOCK, useTheme, wordSize } from '@/theme';
@@ -67,7 +67,8 @@ export function Echo({ text, parts, says, onDone, whole, quiet }: { text: string
   const stopHum = useRef<(() => void) | null>(null);
   const downAt = useRef(0);
   const tries = useRef(0);
-  const listening = useRef<Promise<boolean | null> | null>(null);
+  // true: said it; false: heard something else; null: the phone cannot listen; 'again': it only asked for permission.
+  const listening = useRef<Promise<boolean | null | 'again'> | null>(null);
   const alive = useRef(true);
   const isWhole = i >= beats;
 
@@ -105,8 +106,8 @@ export function Echo({ text, parts, says, onDone, whole, quiet }: { text: string
     // The hum under the thumb lasts about as long as the beat does, so its length is felt while it is said.
     stopHum.current = isWhole ? humWord(says, true, text) : hum(beatMs(says[i], true));
     if (isWhole && mic) {
-      listening.current = listenOnce({ hints: [text], maxMs: 6000 }).then((h) => {
-        if (!h.ok) return h.reason === 'nothing' ? false : null;
+      listening.current = listenOnce({ hints: [text], maxMs: 6000, hold: true }).then((h) => {
+        if (!h.ok) return h.reason === 'nothing' ? false : h.reason === 'asked' ? 'again' : null;
         // How the word came out is kept for the model: a word that came out wrong comes back to be said again.
         const res = judgeSpoken(h.transcript, text);
         note({ k: 'say', id: slug(text), res });
@@ -133,10 +134,13 @@ export function Echo({ text, parts, says, onDone, whole, quiet }: { text: string
     }
     let heard: boolean | null = null;
     if (listening.current) {
-      stopListening();
-      heard = await listening.current;
+      finishListening();
+      const r = await listening.current;
       listening.current = null;
       if (!alive.current) return;
+      // The first hold only brought up the phone's permission prompts. Nothing was said yet: not a miss.
+      if (r === 'again') return;
+      heard = r;
     }
     tries.current += 1;
     // Heard something else: Root says it once more and the learner has another go. Twice is enough.

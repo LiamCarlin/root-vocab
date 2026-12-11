@@ -6,7 +6,7 @@ import { Wiggle } from '@/components/fx';
 import { PartTiles, SylWord } from '@/components/learn';
 import { useElapsed } from '@/components/play/hooks';
 import { Block, Btn, Field, IconBtn, Txt } from '@/components/ui';
-import { buzz, listenOnce, micAvailable, say, sayBeat, stopListening } from '@/lib/audio';
+import { buzz, finishListening, listenOnce, micAvailable, say, sayBeat, stopListening } from '@/lib/audio';
 import { closeEnough } from '@/lib/lexicon';
 import { useStore } from '@/lib/store';
 import { wordSize } from '@/theme';
@@ -77,7 +77,7 @@ export function Clue({ lex, onResult, done }: GameProps) {
   const [listening, setListening] = useState(false);
   const [solved, setSolved] = useState(false);
   const sent = useRef(false);
-  const mic = micAvailable();
+  const [mic] = useState(() => micAvailable());
 
   // The cue ladder is counted in beats; a one-beat word is counted in letters instead.
   const units = lex.parts.length >= 2 ? lex.parts : lex.text.split('');
@@ -142,7 +142,7 @@ export function Clue({ lex, onResult, done }: GameProps) {
 
   const listen = async () => {
     if (listening) {
-      stopListening();
+      finishListening();
       return;
     }
     setListening(true);

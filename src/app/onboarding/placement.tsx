@@ -10,7 +10,7 @@ import { SylWord } from '@/components/learn';
 import { Block, Btn, Field, IconBtn, Rise, Screen, Sheet, Tag, TopBar, Txt } from '@/components/ui';
 import { STRANDS, type Strand } from '@/data/profile';
 import { BANK, type BankWord } from '@/data/words';
-import { buzz, listenOnce, micAvailable, say, sayBeat, speakable, stopListening, stopSpeaking } from '@/lib/audio';
+import { buzz, finishListening, listenOnce, micAvailable, say, sayBeat, speakable, stopListening, stopSpeaking } from '@/lib/audio';
 import { useHoldUnlocks } from '@/lib/unlocks';
 import { assessNext, bumpSkill, difficulty } from '@/lib/engine';
 import { closeEnough, gapped, judgeSpoken, levenshtein, plain } from '@/lib/lexicon';
@@ -338,7 +338,7 @@ function FindItem({ item, res, onAnswer }: ItemProps) {
   const [cue, setCue] = useState(false);
   const [tries, setTries] = useState(0);
   const [listening, setListening] = useState(false);
-  const canSpeak = micAvailable();
+  const [canSpeak] = useState(() => micAvailable());
 
   /** Spelling never fails a recall: anything that sounds like the word counts. */
   const judge = (attempt: string, spoken = false) => {
@@ -353,7 +353,7 @@ function FindItem({ item, res, onAnswer }: ItemProps) {
 
   const listen = async () => {
     if (listening) {
-      stopListening();
+      finishListening();
       return;
     }
     setListening(true);

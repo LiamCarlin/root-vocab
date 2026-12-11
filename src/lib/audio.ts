@@ -250,6 +250,7 @@ export function humWord(says: string[], slow = false, text?: string): () => void
 // a say-it-then-reveal self check. The mic never blocks progress.
 type ESR = {
   isRecognitionAvailable(): boolean;
+  getPermissionsAsync(): Promise<{ granted: boolean; canAskAgain?: boolean }>;
   requestPermissionsAsync(): Promise<{ granted: boolean }>;
   start(opts: Record<string, unknown>): void;
   stop(): void;
@@ -276,9 +277,13 @@ function mod(): ESR | null {
   return esr;
 }
 
+// Once the learner has said no to the microphone, screens offer typing instead of a mic button that
+// cannot work. It is asked again only after the app restarts (they may have turned it on in Settings).
+let micDenied = false;
+
 export function micAvailable(): boolean {
   const m = mod();
-  if (!m) return false;
+  if (!m || micDenied) return false;
   try {
     return m.isRecognitionAvailable();
   } catch {
@@ -286,37 +291,81 @@ export function micAvailable(): boolean {
   }
 }
 
-export type Heard = { ok: true; transcript: string } | { ok: false; reason: 'unavailable' | 'denied' | 'nothing' };
+/** `asked`: the phone has just shown its permission prompts, so nothing was listened to. Not a miss: try again. */
+export type Heard = { ok: true; transcript: string } | { ok: false; reason: 'unavailable' | 'denied' | 'nothing' | 'asked' };
+
+// On iPhone the recognizer takes over the shared audio session. Left to its default it switches to
+// "measurement" mode, which makes every word and sound after it noticeably quieter, and it never puts
+// the session back. So it is started in the ordinary mode, and Root's own playback mode is set again
+// once the recognizer has fully stopped.
+const IOS_SESSION = { category: 'playAndRecord', categoryOptions: ['defaultToSpeaker', 'allowBluetooth', 'duckOthers'], mode: 'default' };
+function restorePlayback() {
+  audioLib()?.setAudioModeAsync?.({ playsInSilentMode: true, interruptionMode: 'duckOthers' }).catch(() => {});
+}
 
 let cancelCurrent: (() => void) | null = null;
+let releaseCurrent: (() => void) | null = null;
+// Bumped by every stop, so a listen that is still waiting on permissions knows it was called off.
+let generation = 0;
+
+/** Stops at once and drops whatever has not been heard yet. For leaving a screen, or a brush of the button. */
 export function stopListening() {
+  generation++;
   cancelCurrent?.();
 }
 
-/** Listens for one phrase. `hints` nudges the recognizer toward work words it would otherwise mishear. */
-export async function listenOnce(opts: { hints?: string[]; onPartial?: (t: string) => void; maxMs?: number } = {}): Promise<Heard> {
+/**
+ * The learner has finished speaking (let go of the button, or tapped stop): stop the mic and wait a
+ * moment for the recognizer's final answer, which on iPhone often comes only after the mic stops.
+ */
+export function finishListening() {
+  generation++;
+  if (releaseCurrent) releaseCurrent();
+  else cancelCurrent?.();
+}
+
+/**
+ * Listens for one phrase. `hints` nudges the recognizer toward work words it would otherwise mishear.
+ * `hold`: the learner is holding a button. If the permission prompts had to be shown, they let go to
+ * answer them, so nothing is listened to this time and the result is `asked`.
+ */
+export async function listenOnce(opts: { hints?: string[]; onPartial?: (t: string) => void; maxMs?: number; hold?: boolean } = {}): Promise<Heard> {
   const m = mod();
   if (!m || !micAvailable()) return { ok: false, reason: 'unavailable' };
+  const mine = ++generation;
   try {
-    const perm = await m.requestPermissionsAsync();
-    if (!perm.granted) return { ok: false, reason: 'denied' };
+    const had = await m.getPermissionsAsync().catch(() => ({ granted: false }));
+    if (!had.granted) {
+      const perm = await m.requestPermissionsAsync();
+      if (!perm.granted) {
+        micDenied = true;
+        return { ok: false, reason: 'denied' };
+      }
+      if (opts.hold) return { ok: false, reason: 'asked' };
+    }
   } catch {
     return { ok: false, reason: 'denied' };
   }
+  // Called off (let go, or the screen closed) while the permission check was running.
+  if (mine !== generation) return { ok: false, reason: 'nothing' };
   stopSpeaking();
   cancelCurrent?.();
   return new Promise<Heard>((resolve) => {
     let best = '';
     let done = false;
+    let grace: ReturnType<typeof setTimeout> | undefined;
     const subs: { remove(): void }[] = [];
     const finish = (r: Heard) => {
       if (done) return;
       done = true;
       clearTimeout(timer);
+      if (grace) clearTimeout(grace);
       subs.forEach((s) => s.remove());
       cancelCurrent = null;
+      releaseCurrent = null;
       resolve(r);
     };
+    const heard = (): Heard => (best ? { ok: true, transcript: best } : { ok: false, reason: 'nothing' });
     subs.push(
       m.addListener('result', (e) => {
         const t: string = e?.results?.[0]?.transcript ?? '';
@@ -326,23 +375,41 @@ export async function listenOnce(opts: { hints?: string[]; onPartial?: (t: strin
         }
         if (e?.isFinal) {
           try { m.stop(); } catch {}
-          finish(best ? { ok: true, transcript: best } : { ok: false, reason: 'nothing' });
+          finish(heard());
         }
       }),
-      m.addListener('error', () => finish(best ? { ok: true, transcript: best } : { ok: false, reason: 'nothing' })),
-      m.addListener('end', () => finish(best ? { ok: true, transcript: best } : { ok: false, reason: 'nothing' })),
+      m.addListener('error', () => finish(heard())),
+      m.addListener('end', () => finish(heard())),
     );
+    // Kept apart from `finish`, which removes its listeners straight away: the session is put back
+    // only when the recognizer says it has ended, never while it is still using the mic. Added after
+    // the listeners above so `finish` has run first; if a newer listen has started by then, that one
+    // puts the session back when it ends instead.
+    let ended: { remove(): void } | null = null;
+    if (Platform.OS === 'ios') {
+      ended = m.addListener('end', () => {
+        ended?.remove();
+        if (!cancelCurrent) restorePlayback();
+      });
+    }
     const timer = setTimeout(() => {
       try { m.stop(); } catch {}
-      setTimeout(() => finish(best ? { ok: true, transcript: best } : { ok: false, reason: 'nothing' }), 600);
+      grace = setTimeout(() => finish(heard()), 600);
     }, opts.maxMs ?? 7000);
     cancelCurrent = () => {
       try { m.abort(); } catch {}
-      finish(best ? { ok: true, transcript: best } : { ok: false, reason: 'nothing' });
+      finish(heard());
+    };
+    releaseCurrent = () => {
+      releaseCurrent = null;
+      try { m.stop(); } catch {}
+      // The final result or `end` normally arrives well inside this; if not, take what was heard so far.
+      grace = setTimeout(() => finish(heard()), 1500);
     };
     try {
-      m.start({ lang: 'en-US', interimResults: true, continuous: false, maxAlternatives: 1, contextualStrings: opts.hints ?? [], requiresOnDeviceRecognition: false, addsPunctuation: false });
+      m.start({ lang: 'en-US', interimResults: true, continuous: false, maxAlternatives: 1, contextualStrings: opts.hints ?? [], requiresOnDeviceRecognition: false, addsPunctuation: false, iosCategory: IOS_SESSION });
     } catch {
+      ended?.remove();
       finish({ ok: false, reason: 'unavailable' });
     }
   });

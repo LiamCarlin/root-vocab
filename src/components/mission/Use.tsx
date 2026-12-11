@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 
 import { Controls, MicButton } from '@/components/learn';
 import { Block, Btn, Chip, ChipRow, Field, Txt } from '@/components/ui';
-import { buzz, listenOnce, micAvailable, say, speakable, stopListening } from '@/lib/audio';
+import { buzz, finishListening, listenOnce, micAvailable, say, speakable, stopListening } from '@/lib/audio';
 import { gapped, judgeSpoken, meaningOf, plain, shuffled, splitAround } from '@/lib/lexicon';
 import { note, noteUi } from '@/lib/signals';
 import { sfx } from '@/lib/sfx';
@@ -74,7 +74,7 @@ export function Use({ lex, top, next, skip }: StepProps) {
 
   const onMic = async () => {
     if (listening) {
-      stopListening();
+      finishListening();
       return;
     }
     setListening(true);
