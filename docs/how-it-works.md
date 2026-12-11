@@ -157,7 +157,7 @@ Root is a still picture, never an animated character: it does not walk in, pop u
 
 All the artwork is generated illustration in one soft-clay style: the character sheets, the six story islands and the whole-valley island, the chest and gem, the six keepsakes, and the small objects that mark each kind of stop on the journey (sprout, magnifying glass, pencil, sand tray, flag, book). The source sheets are in `tools/mascot/originals`. `tools/mascot/cut.py` cuts every figure out of its white sheet and writes `assets/mascot/<pose>.webp`, the object pictures in `assets/props`, `assets/scenes/valley.webp` and the manifest `src/components/mascotStills.ts`; `tools/mascot/icons.py` makes the app icon and favicon from the close-up portrait and the splash picture from the waving Root. To add a pose, put its sheet in `originals`, add a line to `POSES` in `cut.py`, run both, and look at `tools/mascot/contact.jpg`. `src/components/Mascot.tsx` draws a pose; `src/components/Buddy.tsx` places it (Peek, Perch, Figure, Companion).
 
-Effects and sounds are in `src/components/fx.tsx`, `src/components/rewards.tsx` and `src/lib/sfx.ts`. `/lab` (linked from *You › Moderator*) is a gallery of every picture and effect.
+Effects and sounds are in `src/components/fx.tsx`, `src/components/rewards.tsx` and `src/lib/sfx.ts`.
 
 ## The Finder
 

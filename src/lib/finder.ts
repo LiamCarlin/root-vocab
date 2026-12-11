@@ -67,7 +67,8 @@ function describeOnDevice(query: string, n = 8): Found[] {
   })
     // One shared word out of three ("small" in "fear of small spaces") is noise, not a match: at least half must land.
     .filter((x) => x.score >= 1.4 && x.hits >= Math.ceil(q.length / 2))
-    .sort((a, b) => b.score - a.score || a.e.b.level - b.e.b.level)
+    // A word that matches more of what was typed comes first: "put off" is postpone (put + off), not tolerate ("put" three times).
+    .sort((a, b) => b.hits - a.hits || b.score - a.score || a.e.b.level - b.e.b.level)
     .filter((x, _i, all) => x.score >= all[0].score * 0.55) // nothing far weaker than the best match
     .slice(0, n)
     .map((x) => fromBank(x.e.b));

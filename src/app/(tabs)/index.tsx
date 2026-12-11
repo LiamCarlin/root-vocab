@@ -47,6 +47,12 @@ export default function Journey() {
   useFocusEffect(
     useCallback(() => {
       const st = useStore.getState();
+      // Setup is not finished (say "Reset everything", then a back swipe or the browser's Back button):
+      // that person belongs in setup, not on a journey that would quietly mark setup as done.
+      if (!st.onboarded) {
+        router.replace('/onboarding/welcome');
+        return;
+      }
       st.tick();
       st.splitPath();
       if (!st.journey.stops.length) st.finishOnboarding(); // builds the first chapter if it is somehow missing

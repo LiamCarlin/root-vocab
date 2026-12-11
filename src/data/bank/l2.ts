@@ -194,7 +194,7 @@ export const L2: BankWord[] = [
     }),
   w(2, 2, 'postpone', 'post|pone', 'pohst|pohn', 'v', 'to move something to a later time',
     'To move a meeting or event to a later date.', 'We had to {postpone} the picnic because of rain.', {
-      topics: ['work'], links: ['delay', 'later date', 'rescheduling', 'calendar'], not: ['pillow', 'onion', 'elbow'],
+      topics: ['work'], links: ['delay', 'put off', 'later date', 'calendar'], not: ['pillow', 'onion', 'elbow'],
       same: 'delay', lookalikes: ['postcard', 'propose'], wrong: ['pospone', 'postpon'],
       tricky: [0, 'prefix', 'Keep the t: post (meaning after) + pone.'], pics: ['📅', '⏭️', '🌧️'],
       also: { sport: 'They had to {postpone} the match until Sunday.' },

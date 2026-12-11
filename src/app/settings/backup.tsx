@@ -24,12 +24,15 @@ export default function Backup() {
       await Clipboard.setStringAsync(exportData());
       setStatus({ text: `Copied: ${count} word${count === 1 ? '' : 's'} and your progress. Paste it somewhere safe, like a note or a message to yourself.`, tone: 'success' });
     } catch {
-      setStatus({ text: 'Could not copy. Try again, or check that this browser may use the clipboard.', tone: 'warn' });
+      setStatus({ text: 'Could not copy. Try again.', tone: 'warn' });
     }
   };
   const paste = async () => {
     try {
-      setCode(await Clipboard.getStringAsync());
+      // An iPhone that was told "Don't Allow Paste" hands back nothing: keep what is in the box.
+      const pasted = await Clipboard.getStringAsync();
+      if (pasted) setCode(pasted);
+      else setStatus({ text: 'Nothing to paste. Copy the backup code first, or press and hold the box below, then choose Paste.', tone: 'warn' });
     } catch {
       setStatus({ text: 'Could not read the clipboard. Press and hold the box below, then choose Paste.', tone: 'warn' });
     }
@@ -38,6 +41,8 @@ export default function Backup() {
     setConfirm(false);
     if (importData(code.trim())) {
       setCode('');
+      // Clear the stack first so going back cannot land on the screens of the data that was replaced.
+      if (router.canDismiss()) router.dismissAll();
       router.replace('/'); // the index route sends a backup made before placement to the placement
     } else {
       setStatus({ text: 'That code did not work. Copy the whole code again on the other device, then paste it here.', tone: 'warn' });

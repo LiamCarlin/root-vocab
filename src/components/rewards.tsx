@@ -339,8 +339,12 @@ export function QuestRow({ id }: { id: string }) {
 // ── UnlockHost ────────────────────────────────────────────────────────────
 const useHeld = () => useSyncExternalStore(onHoldChange, unlocksHeld, unlocksHeld);
 
-/** Routes where a celebration would interrupt, even if the screen forgot to hold them. */
-const NEVER = ['/onboarding/placement'];
+/**
+ * Routes where a celebration would interrupt, even if the screen forgot to hold them. The Finder is a
+ * native sheet on iPhone: a celebration opened under it cannot be shown and would stay stuck, so it
+ * waits until the Finder closes.
+ */
+const NEVER = ['/onboarding/placement', '/finder'];
 
 /**
  * Lives in the root layout. Whenever the store has queued unlocks, it plays them one at a time

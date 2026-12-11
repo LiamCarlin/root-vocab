@@ -586,6 +586,23 @@ export function sanitizeImport(raw: unknown): Data | null {
   return s;
 }
 
+// If the saved data cannot be read at launch (damaged, or storage failing), zustand reports the error but
+// never says hydration finished, so the app would sit on its splash screen for ever. It starts from fresh
+// data instead; the unreadable save is replaced by the next change.
+let saveUnreadable = false;
+const unreadableListeners = new Set<() => void>();
+export function onSaveUnreadable(cb: () => void): () => void {
+  if (saveUnreadable) cb();
+  unreadableListeners.add(cb);
+  return () => {
+    unreadableListeners.delete(cb);
+  };
+}
+function markSaveUnreadable() {
+  saveUnreadable = true;
+  unreadableListeners.forEach((l) => l());
+}
+
 export const useStore = create<State>()(
   persist(
     (set, get) => ({
@@ -928,6 +945,9 @@ export const useStore = create<State>()(
       name: 'root-v4',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (s) => Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== 'function')) as unknown as State,
+      onRehydrateStorage: () => (_state, error) => {
+        if (error) markSaveUnreadable();
+      },
       // Nested settings keep any defaults added after the data was saved.
       merge: (saved, current) => {
         const p = (saved ?? {}) as Partial<Data>;

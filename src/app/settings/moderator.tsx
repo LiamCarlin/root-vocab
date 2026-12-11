@@ -71,6 +71,8 @@ export default function Moderator() {
           chevron
           onPress={() => {
             patch({ onboarded: false });
+            // Clear the stack first, so swiping back from setup cannot land on the old journey and skip it.
+            if (router.canDismiss()) router.dismissAll();
             router.replace('/onboarding/welcome');
           }}
           last
@@ -94,6 +96,7 @@ export default function Moderator() {
           onPress={() => {
             setWipe(false);
             resetAll();
+            if (router.canDismiss()) router.dismissAll();
             router.replace('/onboarding/welcome');
           }}
         />
