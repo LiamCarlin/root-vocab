@@ -98,6 +98,16 @@
         }
       ],
       "expo-asset"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "eaa10aba-29cb-42e5-8a0b-248e0b81df8f"
+      }
+    }
   }
 }
