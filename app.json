@@ -6,17 +6,51 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.rootvocab.prototype",
+      "bundleIdentifier": "app.rootvocab",
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Root listens only after you tap the mic, to hear the word you say. Nothing is saved.",
+        "NSMicrophoneUsageDescription": "Root listens only after you press the mic, to hear the word you say. Nothing is saved.",
         "NSSpeechRecognitionUsageDescription": "Root turns what you say into a word so you can practice out loud. Nothing is saved."
+      },
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "C617.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "35F9.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "E174.1"
+            ]
+          }
+        ]
       }
     },
     "android": {
-      "package": "app.rootvocab.prototype",
+      "package": "app.rootvocab",
       "adaptiveIcon": {
         "backgroundColor": "#9DB7FF",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -46,18 +80,23 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Root listens only after you tap the mic, to hear the word you say. Nothing is saved.",
+          "microphonePermission": "Root listens only after you press the mic, to hear the word you say. Nothing is saved.",
           "speechRecognitionPermission": "Root turns what you say into a word so you can practice out loud. Nothing is saved."
         }
       ],
-      "expo-notifications",
       [
         "expo-sensors",
         {
           "motionPermission": "Root uses motion to let you roll a marble by tipping the phone and smooth the sand tray with a shake. Nothing is recorded."
         }
       ],
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Root listens only after you press the mic, to hear the word you say. Nothing is saved.",
+          "enableBackgroundPlayback": false
+        }
+      ],
       "expo-asset"
     ]
   }

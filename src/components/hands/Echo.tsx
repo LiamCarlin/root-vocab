@@ -5,7 +5,7 @@ import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, wi
 
 import { SylWord } from '@/components/learn';
 import { Txt } from '@/components/ui';
-import { beatMs, buzz, hum, humWord, listenOnce, micAvailable, sayBeat, sayHum, stopListening, stopSpeaking } from '@/lib/audio';
+import { beatMs, buzz, finishListening, hum, humWord, listenOnce, micAvailable, sayBeat, sayHum, stopListening, stopSpeaking } from '@/lib/audio';
 import { judgeSpoken, slug } from '@/lib/lexicon';
 import { note } from '@/lib/signals';
 import { ON_BLOCK, useTheme, wordSize } from '@/theme';
@@ -35,7 +35,7 @@ export function HoldToSay({ active, held, onIn, onOut, size = 128, done }: { act
     }
   }, [held, reduceMotion, ring]);
   const wave = useAnimatedStyle(() => ({ transform: [{ scale: 1 + ring.value * 0.5 }], opacity: held ? 0.35 * (1 - ring.value) : 0 }));
-  const bg = done ? c.mint : held ? c.orange : active ? c.ink : c.surface2;
+  const bg = done ? c.mint : held ? c.orange : active ? c.press : c.surface2;
   const fg = done || held ? ON_BLOCK.ink : active ? c.onInk : c.ink3;
   const Icon = done ? Check : active ? Mic : Volume2;
   return (
@@ -67,7 +67,8 @@ export function Echo({ text, parts, says, onDone, whole, quiet }: { text: string
   const stopHum = useRef<(() => void) | null>(null);
   const downAt = useRef(0);
   const tries = useRef(0);
-  const listening = useRef<Promise<boolean | null> | null>(null);
+  // true: said it; false: heard something else; null: the phone cannot listen; 'again': it only asked for permission.
+  const listening = useRef<Promise<boolean | null | 'again'> | null>(null);
   const alive = useRef(true);
   const isWhole = i >= beats;
 
@@ -105,8 +106,8 @@ export function Echo({ text, parts, says, onDone, whole, quiet }: { text: string
     // The hum under the thumb lasts about as long as the beat does, so its length is felt while it is said.
     stopHum.current = isWhole ? humWord(says, true, text) : hum(beatMs(says[i], true));
     if (isWhole && mic) {
-      listening.current = listenOnce({ hints: [text], maxMs: 6000 }).then((h) => {
-        if (!h.ok) return h.reason === 'nothing' ? false : null;
+      listening.current = listenOnce({ hints: [text], maxMs: 6000, hold: true }).then((h) => {
+        if (!h.ok) return h.reason === 'nothing' ? false : h.reason === 'asked' ? 'again' : null;
         // How the word came out is kept for the model: a word that came out wrong comes back to be said again.
         const res = judgeSpoken(h.transcript, text);
         note({ k: 'say', id: slug(text), res });
@@ -133,10 +134,13 @@ export function Echo({ text, parts, says, onDone, whole, quiet }: { text: string
     }
     let heard: boolean | null = null;
     if (listening.current) {
-      stopListening();
-      heard = await listening.current;
+      finishListening();
+      const r = await listening.current;
       listening.current = null;
       if (!alive.current) return;
+      // The first hold only brought up the phone's permission prompts. Nothing was said yet: not a miss.
+      if (r === 'again') return;
+      heard = r;
     }
     tries.current += 1;
     // Heard something else: Root says it once more and the learner has another go. Twice is enough.
@@ -158,10 +162,8 @@ export function Echo({ text, parts, says, onDone, whole, quiet }: { text: string
       <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' }}>
         <HoldToSay active={turn === 'you'} held={held} onIn={pressIn} onOut={pressOut} done={done} size={72} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Txt v="label" color="ink2">
-            Your turn
-          </Txt>
-          <Txt v="heading">{done ? 'Said it' : held ? 'Listening' : miss ? 'Once more' : turn === 'root' ? 'Listen' : 'Hold and say it'}</Txt>
+          {/* Says exactly what to say: the word, not the sentence. When it is done, it says so. */}
+          <Txt v="heading">{done ? `Done: you said “${text}”` : held ? 'Listening…' : miss ? `Try “${text}” once more` : turn === 'root' ? 'Listen' : `Hold the button and say “${text}”`}</Txt>
         </View>
       </View>
     );
