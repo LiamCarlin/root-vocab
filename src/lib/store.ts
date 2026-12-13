@@ -50,7 +50,7 @@ export type UserWord = {
 
 export type Profile = { name: string; guest: boolean; days: DayId[]; interests: Topic[]; goals: Strand[] };
 export type Display = { font: FontId; size: 0 | 1 | 2; spacing: 0 | 1; theme: 'system' | 'light' | 'paper' | 'dark'; reduceMotion: boolean; haptics: boolean; sound: boolean; /** Whether Root's pictures appear on cards and corners. */ companion: 'on' | 'off' };
-export type Moderator = { micMiss: boolean; dayOffset: number };
+export type Moderator = { micMiss: boolean; dayOffset: number; /** Whether You lists the Moderator tools in a store build. Hidden until a long press on the mascot on You. */ shown: boolean };
 
 export type Attempt = { d: string; id: string; strand: Strand; r: 0 | 0.5 | 1; game: GameId; ms?: number; cue?: number; /** What the model guessed the answer would score, before it was given. */ p?: number };
 /** What a game can add to an answer for the model: what was typed, where in the round it came, whether it was a check before a lesson. */
@@ -232,7 +232,7 @@ const initial: Data = {
   voice: 'coach',
   slowAudio: false,
   display: { font: 'lexend', size: 0, spacing: 0, theme: 'system', reduceMotion: false, haptics: true, sound: true, companion: 'on' },
-  mod: { micMiss: false, dayOffset: 0 },
+  mod: { micMiss: false, dayOffset: 0, shown: false },
   words: {},
   skill: { know: 2, find: 2, spell: 2 },
   levelSeen: { know: 2, find: 2, spell: 2 },
@@ -939,7 +939,8 @@ export const useStore = create<State>()(
         set(s);
         return true;
       },
-      resetAll: () => set({ ...initial }),
+      // A moderator resets between participants: the unlocked tools stay unlocked.
+      resetAll: () => set((s) => ({ ...initial, mod: { ...initial.mod, shown: s.mod.shown } })),
     }),
     {
       name: 'root-v4',

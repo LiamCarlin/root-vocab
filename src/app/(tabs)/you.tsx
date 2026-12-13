@@ -1,10 +1,10 @@
 import { router, type Href } from 'expo-router';
-import { Brain, ChevronRight, Eye, Flame, FlaskConical, Gem, Save, User, Volume2 } from 'lucide-react-native';
-import { Text, View } from 'react-native';
+import { Brain, ChevronRight, Eye, EyeOff, Flame, FlaskConical, Gem, Save, User, Volume2 } from 'lucide-react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { Growth, MascotBadge } from '@/components/Mascot';
 import { Badge } from '@/components/rewards';
-import { Block, Group, Ring, Row, Screen, SectionLabel, Tap, Txt } from '@/components/ui';
+import { Block, Group, Ring, Row, Screen, SectionLabel, Tap, Txt, useToast } from '@/components/ui';
 import { STRANDS, STRAND_ORDER } from '@/data/profile';
 import { levelProgress } from '@/lib/engine';
 import { BADGES, badgeTier } from '@/lib/rewards';
@@ -15,6 +15,16 @@ import { TAB_SPACE } from './_layout';
 export default function You() {
   const { c, e1, font } = useTheme();
   const s = useStore();
+  const toast = useToast();
+
+  // TestFlight and App Store testers should not stumble on the usability-session tools, so a store build lists
+  // Moderator only after a two-second press on the mascot below. Development and the web prototype always list it.
+  const showMod = __DEV__ || Platform.OS === 'web' || s.mod.shown;
+  const toggleMod = () => {
+    const shown = !s.mod.shown;
+    s.setMod({ shown });
+    toast(shown ? { text: 'Moderator tools on', icon: FlaskConical, tone: 'success' } : { text: 'Moderator tools hidden', icon: EyeOff });
+  };
 
   const fire = streak(s);
   const rooted = Object.values(s.words).filter((w) => w.status === 'known').length;
@@ -40,7 +50,9 @@ export default function You() {
       <View style={{ marginTop: s.display.companion === 'off' ? 4 : 78 }}>
         <Block tone="brand" pad={18} style={{ gap: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <MascotBadge size={72} tone="orange" />
+            <Pressable onLongPress={toggleMod} delayLongPress={2000} accessible={false}>
+              <MascotBadge size={72} tone="orange" />
+            </Pressable>
             <Txt v="display" numberOfLines={1} style={{ flex: 1 }}>
               {s.profile.name || 'You'}
             </Txt>
@@ -93,8 +105,8 @@ export default function You() {
         <Row title="Reading" icon={Eye} chevron onPress={() => router.push('/settings/reading')} />
         <Row title="Sound and feel" icon={Volume2} chevron onPress={() => router.push('/settings/feel' as Href)} />
         <Row title="About me" icon={User} chevron onPress={() => router.push('/settings/profile')} />
-        <Row title="Backup" icon={Save} chevron onPress={() => router.push('/settings/backup')} />
-        <Row title="Moderator" icon={FlaskConical} chevron onPress={() => router.push('/settings/moderator')} last />
+        <Row title="Backup" icon={Save} chevron onPress={() => router.push('/settings/backup')} last={!showMod} />
+        {showMod && <Row title="Moderator" icon={FlaskConical} chevron onPress={() => router.push('/settings/moderator')} last />}
       </Group>
     </Screen>
   );

@@ -76,7 +76,7 @@ Go to https://appstoreconnect.apple.com › **Apps** › **Root** › **TestFlig
 - **Privacy Policy URL**: `https://github.com/LiamCarlin/root-vocab/blob/main/docs/privacy.md` (this link works after this branch is merged into `main`).
 - **Beta App Review Information**: your first name, last name, phone number (with country code) and email.
 - **Sign-in required**: turn it **off**. Root has no accounts.
-- **Review Notes**, for example: *No account or sign-in. All data stays on the device. The microphone is optional: every step can be done without it. You › Moderator has tools for our usability tests (skip a day, reset). Gems are points in the app, not money.*
+- **Review Notes**, for example: *No account or sign-in. All data stays on the device. The microphone is optional: every step can be done without it. Tools for our own usability sessions are hidden and are not needed to review the app. Gems are points in the app, not money.*
 
 ## Step 3: Make the public group and send it for review
 
@@ -130,5 +130,5 @@ To change the version that people see (for example 1.0.0 to 1.1.0), change `vers
 
 These are not required, but think about them:
 
-- **Moderator tools.** *You › Moderator* (skip a day, add 500 gems, reset everything) is in the build for your usability tests, so every tester can see it. If you only want your own test sessions to have it, it can be hidden in release builds.
+- **Moderator tools.** *You › Moderator* (skip a day, add 500 gems, reset everything) is hidden in TestFlight and App Store builds. To show it on a phone, press and hold the picture of Root on *You* for two seconds; do it again to hide it.
 - **Test on a real iPhone first.** The app has only been tested in a browser until now. Try the microphone (Hear and Use steps), the marble run (tip the phone) and the sand tray (shake) on your own iPhone through internal testing, before you send the public link.

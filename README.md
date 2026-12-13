@@ -71,7 +71,10 @@ If a step is not complete, its button tells you what to do (for example, **Say t
 
 ## Run a usability test
 
-Open **You › Moderator**. These tools are for test sessions and demos:
+Open **You › Moderator**. These tools are for test sessions and demos.
+
+On an iPhone build (TestFlight or the App Store), testers do not see Moderator. To show it, open **You** and press and hold the round picture of Root next to the name for two seconds. Do the same again to hide it. It stays shown after **Reset everything**, so you can reset between participants. In the browser version, Moderator is always shown.
+
 
 - **Next day:** move the date forward one day, so learned words come back for review.
 - **Mic misses once:** the next spoken answer fails, so you can test the retry.
