@@ -12,7 +12,8 @@
       "bundleIdentifier": "app.rootvocab",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Root listens only after you press the mic, to hear the word you say. Nothing is saved.",
-        "NSSpeechRecognitionUsageDescription": "Root turns what you say into a word so you can practice out loud. Nothing is saved."
+        "NSSpeechRecognitionUsageDescription": "Root turns what you say into a word so you can practice out loud. Nothing is saved.",
+        "NSPhotoLibraryUsageDescription": "Root does not use your photos and never asks to see them."
       },
       "config": {
         "usesNonExemptEncryption": false
