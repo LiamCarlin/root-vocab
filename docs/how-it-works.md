@@ -196,4 +196,4 @@ The first time, Root asks whether it may search online. If yes, it uses the free
 - **Checked in a browser only:** the hands-on pads, the two-word lesson and the story were run at phone size in a desktop browser, with a script moving the pointer along the real letter strokes. That exercises the touch paths and the marble's drag-to-tip fallback.
 - **Not yet checked on a device:** tilt direction and how fast the marble feels, the shake that smooths the sand, the grain and the hum under a finger, whether the sounds are audible and well balanced, the microphone, and notifications. Android has not been run.
 
-*You › Moderator* can jump a day ahead (to walk a word to rooted in one sitting), make the mic miss once, redo the placement, add gems, and reset everything.
+*You › Moderator* can jump a day ahead (to walk a word to rooted in one sitting), make the mic miss once, redo the placement, add gems, and reset everything. Store builds hide it until a two-second press on the mascot on *You* (`mod.shown`); development builds and the web version always show it.

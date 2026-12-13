@@ -19,7 +19,7 @@ Root keeps these things on your phone only:
 - your words, your answers and your progress
 - your settings
 
-Nothing here is sent to us or to anyone else. If you delete Root, this data is deleted too. In Root you can also delete it with **You › Moderator › Reset everything**.
+Nothing here is sent to us or to anyone else. If you delete Root, this data is deleted too.
 
 ## When something leaves your phone
 
