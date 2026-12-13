@@ -22,6 +22,8 @@ You do not need to change these. This list is here so you know what each one is 
 | Privacy manifest | `app.json` › `ios.privacyManifests` | Apple checks that apps say why they use some system features. Root tracks nobody and collects no data. |
 | No background audio | `app.json` › `expo-audio` plugin | Root plays sound only while it is open. Declaring background audio that you do not use can make App Review reject the build. |
 | Microphone, speech and motion messages | `app.json` | The text that iOS shows when Root asks for permission. |
+| Photo library message | `app.json` › `ios.infoPlist.NSPhotoLibraryUsageDescription` | Root never opens photos, but `expo-file-system` (part of Expo) can, so Apple refuses the build without this message (error ITMS-90683). |
+| App Store Connect app ID `6846210319` | `eas.json` › `submit.production.ios.ascAppId` | Lets uploads run without asking which app to upload to. |
 | Privacy policy | [`docs/privacy.md`](privacy.md) | App Store Connect asks for a privacy policy link. |
 | iPhone only, iOS 16.4 or newer | `app.json` › `supportsTablet: false`; Expo SDK 58 | The minimum iOS version for testers. |
 
@@ -119,6 +121,8 @@ To change the version that people see (for example 1.0.0 to 1.1.0), change `vers
 - **The bundle ID is already taken.** Change `ios.bundleIdentifier` in `app.json` to something unique, for example `com.yourname.root`, and run step 1 again.
 - **The build says "Missing Compliance".** This should not happen. If it does, answer that the app uses only the standard encryption that iOS provides (HTTPS) and no other encryption.
 - **Apple emails about a missing privacy reason (ITMS-91053).** Add the API type and reason that the email names to `ios.privacyManifests` in `app.json`, then build again.
+- **The upload says "Submitted", but no build ever shows up in TestFlight.** Expo only knows that Apple received the file, not whether Apple accepted it. Apple checks the build afterwards and drops it if something is wrong, usually with an email that names an `ITMS-` error. If there is no email, download the `.ipa` from the build page on expo.dev, open Apple's free **Transporter** app (Mac App Store), sign in, drag the file in and click **Deliver**: Transporter shows Apple's error on screen.
+- **ITMS-90683: Missing purpose string.** A library in the app refers to a protected feature (photos, camera, location and so on), even if Root never uses it. Add the key that the error names to `ios.infoPlist` in `app.json` with a short honest message, then build again.
 - **The build fails on Expo.** Open the build on https://expo.dev. The first red step in the log shows what went wrong.
 - **Costs.** The Apple Developer Program costs a yearly fee. Expo's free plan includes a monthly number of cloud builds; see https://expo.dev/pricing.
 
